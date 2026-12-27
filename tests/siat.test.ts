@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rejectReason } from '../scripts/lib/checks.ts';
-import { cleanCyr, cleanUz, idsFromPage, normalise, parseValue, sortPeriods } from '../scripts/lib/siat.ts';
+import { cleanCyr, cleanUz, idsFromPage, isoDate, normalise, parseValue, periodKey } from '../scripts/lib/siat.ts';
 import { IDS, REGION_CODES } from '../src/data/ids.ts';
 
 const meta = (en: string, v: string) => ({ name_en: en, value_uz: v, value_uzc: v, value_ru: v, value_en: v });
@@ -26,6 +26,10 @@ describe('normalise', () => {
     expect(d.rows[0]).toMatchObject({ c: '1700', v: [34.9, 32.6] });
     expect(JSON.stringify(d)).not.toContain('+99871'); // xodimlarning aloqa ma’lumoti saqlanmaydi
   });
+  it('nom maydoni faqat o‘zbekcha tanilsa ham topadi', () => {
+    const m = [{ name_en: 'Name', name_uz: "Ma'lumotlar to'plami nomi", value_uz: '', value_ru: 'Число умерших', value_en: '' }];
+    expect(normalise([{ metadata: m, data: raw[0]!.data }], 226).title.ru).toBe('Число умерших');
+  });
   it('noto‘g‘ri javobda xato beradi', () => expect(() => normalise({ detail: 'x' }, 1)).toThrow());
 });
 
@@ -37,7 +41,9 @@ describe('matnni tozalash', () => {
   it('kirill so‘zdagi lotin harflarini almashtiradi', () => expect(cleanCyr('Aндижон вилояти, API')).toBe('Андижон вилояти, API'));
 });
 
-it('davrlarni tartiblaydi', () => expect(sortPeriods(['2021-M10', '2021-M02', '2020-M12'])).toEqual(['2020-M12', '2021-M02', '2021-M10']));
+it('davr nomlarini bir xillashtiradi', () =>
+  expect(['2025', '2010\n', '2020-М12', '2024-M9', '2026-Q3*', '2022.1', 'Unnamed: 4', 'Klassifikator', '2024-M13'].map(periodKey)).toEqual(['2025', '2010', '2020-M12', '2024-M09', '2026-Q3', '2022', null, null, null]));
+it('sanani ISO ko‘rinishga keltiradi', () => expect(['20.11.2026', '2026-11-20', ''].map(isoDate)).toEqual(['2026-11-20', '2026-11-20', '']));
 it('sonlarni o‘qiydi', () => expect([1184336.1000000001, '1 234,5', '-', '', null].map(parseValue)).toEqual([1184336.1, 1234.5, null, null, null]));
 it('sahifadan jadval raqamlarini topadi', () =>
   expect(idsFromPage('<a href="https://api.siat.stat.uz/media/uploads/sdmx/sdmx_data_246.xlsx"><a href="…/sdmx_data_246.json"><a href="…/sdmx_data_1299.csv">')).toEqual([246, 1299]));

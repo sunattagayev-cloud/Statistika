@@ -40,12 +40,18 @@ const l4 = (o: Record<string, unknown>, key: (l: Lang) => string): L4 => {
 };
 
 // ---- Davrlar
-const PERIOD = /^(\d{4})(?:-?(Q[1-4]|M\d{2}|H[12]))?$/i;
-export const isPeriod = (k: string) => PERIOD.test(k);
+const PERIOD = /^\d{4}(-(Q[1-4]|M(0[1-9]|1[0-2])|H[12]))?$/;
 
-export function sortPeriods(keys: string[]): string[] {
-  const known = keys.filter(isPeriod).sort((a, b) => a.localeCompare(b, 'en'));
-  return [...known, ...keys.filter((k) => !isPeriod(k))];
+/**
+ * Ustun nomini yagona ko‘rinishga keltiradi: "2020-М12" (kirill М), "2024-M9", "2026-Q3*", "2010\n".
+ * "2022.1" — Excel’dan qolgan takroriy ustun, asosiy ustunga qo‘shiladi. Davr bo‘lmasa null.
+ */
+export function periodKey(raw: string): string | null {
+  const m = raw.trim().replace(/\*+$/, '').replace(/М/g, 'M').match(/^(\d{4})(?:\.\d)?(?:-?([QMH])(\d{1,2}))?$/i);
+  if (!m) return null;
+  const [, y, unit, n] = m;
+  const key = unit ? `${y}-${unit.toUpperCase()}${unit.toUpperCase() === 'M' ? n!.padStart(2, '0') : Number(n)}` : y!;
+  return PERIOD.test(key) ? key : null;
 }
 
 export function parseValue(x: unknown): number | null {
@@ -56,6 +62,13 @@ export function parseValue(x: unknown): number | null {
   return +Number(s).toFixed(6);
 }
 
+/** "20.11.2026" yoki "2026-11-20 10:00" → "2026-11-20". */
+export function isoDate(x: unknown): string {
+  const s = base(x);
+  const dmy = s.match(/^(\d{2})[./](\d{2})[./](\d{4})/);
+  return dmy ? `${dmy[3]}-${dmy[2]}-${dmy[1]}` : (s.match(/^\d{4}-\d{2}-\d{2}/)?.[0] ?? '');
+}
+
 type Meta = Record<string, unknown>;
 const EMPTY: L4 = { uz: '', uzc: '', ru: '', en: '' };
 
@@ -64,21 +77,40 @@ export function normalise(raw: unknown, id: number): Dataset {
   const root = (Array.isArray(raw) ? raw[0] : raw) as { metadata?: Meta[]; data?: Record<string, unknown>[] } | undefined;
   if (!root || !Array.isArray(root.data)) throw new Error('kutilmagan JSON tuzilishi: "data" yo‘q');
   const meta = root.metadata ?? [];
+  const field = (m: Meta, l: string) => base(m[`name_${l}`]);
   const isUrl = (m: Meta) => /^https?:/.test(base(m['value_uz']));
-  const find = (re: RegExp, ok: (m: Meta) => boolean = () => true) => meta.find((m) => re.test(base(m['name_en'])) && base(m['value_uz']) !== '' && ok(m));
-  const text = (re: RegExp, ok?: (m: Meta) => boolean): L4 => {
-    const m = find(re, ok);
+  const filled = (m: Meta) => ['uz', 'ru', 'en', 'uzc'].some((l) => base(m[`value_${l}`]) !== '');
+  // Maydon nomlari jadvaldan jadvalga farq qiladi, shuning uchun uch tilda qidiriladi
+  const find = (en: RegExp, uz?: RegExp, ru?: RegExp, ok: (m: Meta) => boolean = () => true) =>
+    meta.find((m) => filled(m) && ok(m) && en.test(field(m, 'en'))) ??
+    meta.find((m) => filled(m) && ok(m) && (uz?.test(cleanUz(m['name_uz'])) || ru?.test(field(m, 'ru'))));
+  const text = (...a: Parameters<typeof find>): L4 => {
+    const m = find(...a);
     return m ? l4(m, (l) => `value_${l}`) : { ...EMPTY };
   };
 
-  const keys = new Set<string>();
-  for (const r of root.data) for (const k of Object.keys(r)) if (k !== 'Code' && !k.startsWith('Klassifikator')) keys.add(k);
-  let periods = sortPeriods([...keys]);
+  const raws = new Map<string, string[]>();
+  for (const r of root.data) {
+    for (const k of Object.keys(r)) {
+      const p = periodKey(k);
+      if (!p) continue;
+      const list = raws.get(p) ?? [];
+      if (!list.includes(k)) raws.set(p, [...list, k]);
+    }
+  }
+  let periods = [...raws.keys()].sort((a, b) => a.localeCompare(b, 'en'));
+  const valueAt = (r: Record<string, unknown>, p: string) => {
+    for (const k of raws.get(p)!) {
+      const v = parseValue(r[k]);
+      if (v !== null) return v;
+    }
+    return null;
+  };
 
   let rows: DataRow[] = root.data.map((r, i) => ({
     c: base(r['Code'] ?? i + 1),
     n: l4(r, (l) => (l === 'uz' ? 'Klassifikator' : `Klassifikator_${l}`)),
-    v: periods.map((p) => parseValue(r[p])),
+    v: periods.map((p) => valueAt(r, p)),
   }));
 
   // butunlay bo‘sh ustun va qatorlar saqlanmaydi
@@ -86,18 +118,21 @@ export function normalise(raw: unknown, id: number): Dataset {
   periods = periods.filter((_, j) => used[j]);
   rows = rows.map((r) => ({ ...r, v: r.v.filter((_, j) => used[j]) })).filter((r) => r.v.some((x) => x !== null));
 
+  const title = text(/^(indicator|data ?set) name|^name of (the )?(indicator|data ?set)/i, /(to‘plami|ko‘rsatkich) nomi/i, /^(имя|название|наименование) (индикатора|показателя|набора)/i);
+  if (!title.uz) throw new Error(`jadval nomi topilmadi; maydonlar: ${meta.map((m) => `${field(m, 'uz')}/${field(m, 'en')}`).join(' | ')}`);
+
   return {
     id,
-    code: base(find(/identification number/i)?.['value_uz']),
-    title: text(/^indicator name/i),
-    unit: text(/^unit of measurement/i),
-    freq: text(/^(frequency|periodicity)/i),
-    note: text(/^note$/i),
-    method: text(/^(calculation method|brief description)/i, (m) => !isUrl(m)),
-    source: text(/^primary source/i),
-    dept: text(/^name of .*department/i),
-    published: base(find(/first publication/i)?.['value_uz']),
-    modified: base(find(/last modified/i)?.['value_uz']),
+    code: base(find(/identification number/i, /identifikatsiya raqami/i)?.['value_uz']),
+    title,
+    unit: text(/^unit/i, /birligi/i, /единица/i),
+    freq: text(/^(frequency|periodicity)/i, /^davriyligi/i, /^периодичность/i),
+    note: text(/^notes?$/i, /^izoh$/i, /^примечание$/i),
+    method: text(/^(calculation method|brief description)/i, /^hisoblash (usul|metodika)/i, /^метод/i, (m) => !isUrl(m)),
+    source: text(/^primary source/i, /birlamchi/i, /^первичный/i),
+    dept: text(/^name of .*department/i, /boshqarma/i, /управление/i),
+    published: isoDate(find(/first publication/i, /birinchi chop/i)?.['value_uz']),
+    modified: isoDate(find(/last modified/i, /o‘zgartirilgan sana/i)?.['value_uz']),
     periods,
     rows,
   };

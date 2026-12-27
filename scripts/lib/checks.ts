@@ -7,7 +7,6 @@ const ADDITIVE = new Set<number>([IDS.population, IDS.births, IDS.deaths, IDS.un
 /** Yangi nusxani tekshiradi. Matn qaytsa, nusxa rad etiladi va saytda eski ma’lumot qoladi. */
 export function rejectReason(next: Dataset, prev: Dataset | null): string | null {
   if (!next.rows.length || !next.periods.length) return 'jadval bo‘sh keldi';
-  if (!next.title.uz) return 'jadval nomi yo‘q';
   if (prev) {
     if (next.rows.length < prev.rows.length * 0.7) return `qatorlar keskin kamaygan: ${prev.rows.length} → ${next.rows.length}`;
     if (next.periods.length < prev.periods.length * 0.7) return `davrlar keskin kamaygan: ${prev.periods.length} → ${next.periods.length}`;
