@@ -6,7 +6,7 @@ import { XYChart } from '../charts/XYChart.tsx';
 import { COUNTRY, REGION_CODES } from '../data/ids.ts';
 import { useDatasets } from '../data/load.ts';
 import { plain } from '../data/search.ts';
-import type { Dataset } from '../data/types.ts';
+import type { DataRow, Dataset } from '../data/types.ts';
 import { Card, Message } from '../ui/Card.tsx';
 import { downloadCsv } from '../ui/csv.ts';
 
@@ -27,8 +27,8 @@ export function DatasetPage({ id }: { id: string }) {
 }
 
 /** Qiymatlarning kamida 95 foizini yaxlitlamasdan ko‘rsatadigan eng kam kasr xonasi (0–2). */
-function decimals(d: Dataset): number {
-  const all = d.rows.flatMap((r) => r.v.filter((v) => v !== null));
+function decimals(rows: DataRow[]): number {
+  const all = rows.flatMap((r) => r.v.filter((v) => v !== null));
   const exact = (n: number) => all.filter((v) => Math.abs(v * 10 ** n - Math.round(v * 10 ** n)) < 1e-6).length >= all.length * 0.95;
   return [0, 1].find(exact) ?? 2;
 }
@@ -45,10 +45,12 @@ function View({ d }: { d: Dataset }) {
   const [shown, setShown] = useState(STEP);
   const [mapPeriod, setMapPeriod] = useState(d.periods.at(-1) ?? '');
 
-  const digits = useMemo(() => decimals(d), [d]);
+  const isRegion = (r: DataRow) => r.c === COUNTRY || REGION_CODES.includes(r.c);
+  const inView = hasDistricts && onlyRegions ? rows.filter(isRegion) : rows;
+  const digits = decimals(inView);
   const num = (v: number | null | undefined) => f.num(v, digits);
   const unit = l(d.unit);
-  const visible = rows.filter((r) => (!hasDistricts || !onlyRegions || r.c === COUNTRY || REGION_CODES.includes(r.c)) && plain(`${r.c} ${l(r.n)}`).includes(plain(filter)));
+  const visible = inView.filter((r) => plain(`${r.c} ${l(r.n)}`).includes(plain(filter)));
   const newest = [...d.periods].reverse();
   const chosen = rows.filter((r) => picked.has(r.key));
   const lines = chosen.map((r, i) => ({ id: String(r.key), name: l(r.n), color: color(i), values: new Map(d.periods.flatMap((p, j) => (r.v[j] == null ? [] : [[p, r.v[j]!] as const]))) }));
