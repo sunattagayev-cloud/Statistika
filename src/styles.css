@@ -404,11 +404,8 @@ main > :nth-child(n + 4) { animation-delay: 0.18s; }
   [data-density='compact'] .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   [data-density='compact'] .content { max-width: 1900px; }
 }
-@media (max-width: 1320px) {
-  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .kpis > :nth-child(n) { animation-delay: 0.05s; }
-}
 @media (max-width: 1120px) {
+  .kpis:not(.three) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .map-pair, .map-pair.world { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 @media (max-width: 1000px) {

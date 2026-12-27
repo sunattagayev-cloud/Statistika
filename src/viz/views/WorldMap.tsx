@@ -28,7 +28,7 @@ export function WorldMap({ lines, at, num, colors }: { lines: Line[]; at: string
   return (
     <div className="chart plot" ref={ref}>
       {!geo || !W ? <div style={{ height: (W || 600) * 0.4635 }} /> : (
-        <svg viewBox={`0 0 ${geo.w} ${geo.h}`} width={W} height={(geo.h / geo.w) * W} role="img" aria-label={[...by.values()].slice(0, 10).map((l) => `${l.name}: ${num.full(l.values.get(at)!)}`).join('; ')}>
+        <svg viewBox={`0 0 ${geo.w} ${geo.h}`} width={W} height={(geo.h / geo.w) * W} role="img" aria-label={[...by.values()].sort((a, b) => b.values.get(at)! - a.values.get(at)!).slice(0, 10).map((l) => `${l.name}: ${num.full(l.values.get(at)!)}`).join('; ')}>
           {geo.x.map((d, i) => <path key={i} d={d} className="land" />)}
           {geo.r.map((r) => {
             const l = by.get(r.c);

@@ -43,7 +43,7 @@ export function useCountUp(value: number, ms = 800): number {
     const a = from.current;
     let id = 0;
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / ms);
+      const t = Math.max(0, Math.min(1, (now - start) / ms)); // birinchi kadr vaqti `start`dan oldin bo‘lishi mumkin
       const v = a + (value - a) * (1 - (1 - t) ** 3);
       from.current = v;
       setShown(t === 1 ? value : v);
