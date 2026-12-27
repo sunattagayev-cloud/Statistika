@@ -1,0 +1,41 @@
+name: Ma’lumotni yangilash
+
+on:
+  schedule:
+    - cron: '23 2 * * *' # har kuni 07:23, Toshkent vaqti
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/**', 'config/**', '.github/workflows/update-data.yml']
+
+concurrency:
+  group: update-data
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: stat.uz jadvallarini yuklash
+        run: npm run data
+      - name: Tekshirish
+        run: npm test
+      - name: O‘zgarishlarni saqlash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/data
+          git diff --cached --quiet && exit 0
+          n=$(node -p "require('./public/data/status.json').changed.length")
+          git commit -m "Ma’lumot: $n ta jadval yangilandi ($(TZ=Asia/Tashkent date +%F))"
+          git pull --rebase origin main
+          git push
