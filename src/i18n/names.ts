@@ -1,4 +1,3 @@
-import type { Field } from '../data/indicators.ts';
 import type { L4 } from '../data/types.ts';
 
 const n = (uz: string, uzc: string, ru: string, en: string): L4 => ({ uz, uzc, ru, en });
@@ -65,17 +64,3 @@ export const CPI_NAMES: Record<string, L4> = {
   "12": n("Sug‘urta va moliya", "Суғурта ва молия", "Страхование и финансы", "Insurance and finance"),
   "13": n("Boshqa tovar va xizmatlar", "Бошқа товар ва хизматлар", "Прочие товары и услуги", "Other goods and services"),
 };
-
-/** Hududlar bo‘limidagi ko‘rsatkichlar: nomi, birligi, kasr xonalari. */
-export const INDICATORS: { field: Field; name: L4; unit: L4; digits: number }[] = [
-  { field: "grp_pc", name: n("Aholi jon boshiga YaIM (YHM)", "Аҳоли жон бошига ЯИМ (ЯҲМ)", "ВВП (ВРП) на душу населения", "GDP (GRP) per capita"), unit: n("mln so‘m", "млн сўм", "млн сум", "mln soums"), digits: 1 },
-  { field: "grp", name: n("YaIM (YHM) hajmi", "ЯИМ (ЯҲМ) ҳажми", "Объём ВВП (ВРП)", "GDP (GRP) volume"), unit: n("trln so‘m", "трлн сўм", "трлн сум", "trn soums"), digits: 1 },
-  { field: "growth", name: n("YaIM (YHM) o‘sishi", "ЯИМ (ЯҲМ) ўсиши", "Рост ВВП (ВРП)", "GDP (GRP) growth"), unit: n("%", "%", "%", "%"), digits: 1 },
-  { field: "inv", name: n("Asosiy kapitalga investitsiyalar", "Асосий капиталга инвестициялар", "Инвестиции в основной капитал", "Fixed capital investment"), unit: n("trln so‘m", "трлн сўм", "трлн сум", "trn soums"), digits: 1 },
-  { field: "inv_share", name: n("Investitsiyalarning YaIM (YHM)ga nisbati", "Инвестицияларнинг ЯИМ (ЯҲМ)га нисбати", "Инвестиции к ВВП (ВРП)", "Investment to GDP (GRP)"), unit: n("%", "%", "%", "%"), digits: 1 },
-  { field: "wage", name: n("O‘rtacha oylik ish haqi", "Ўртача ойлик иш ҳақи", "Среднемесячная зарплата", "Average monthly wage"), unit: n("mln so‘m", "млн сўм", "млн сум", "mln soums"), digits: 2 },
-  { field: "unemp", name: n("Ishsizlik darajasi", "Ишсизлик даражаси", "Уровень безработицы", "Unemployment rate"), unit: n("%", "%", "%", "%"), digits: 1 },
-  { field: "pop", name: n("Doimiy aholi soni (yil boshiga)", "Доимий аҳоли сони (йил бошига)", "Постоянное население (на начало года)", "Resident population (start of year)"), unit: n("ming kishi", "минг киши", "тыс. чел.", "thousand people"), digits: 1 },
-  { field: "birth_rate", name: n("Tug‘ilish koeffitsiyenti", "Туғилиш коэффициенти", "Коэффициент рождаемости", "Birth rate"), unit: n("har 1000 aholiga", "ҳар 1000 аҳолига", "на 1000 чел.", "per 1,000 people"), digits: 1 },
-  { field: "death_rate", name: n("O‘lim koeffitsiyenti", "Ўлим коэффициенти", "Коэффициент смертности", "Death rate"), unit: n("har 1000 aholiga", "ҳар 1000 аҳолига", "на 1000 чел.", "per 1,000 people"), digits: 1 },
-];

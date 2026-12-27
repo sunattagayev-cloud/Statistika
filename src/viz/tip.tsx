@@ -1,28 +1,11 @@
-import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 export const color = (i: number) => `var(--series-${(i % 5) + 1})`;
 export const MUTED = 'var(--muted-mark)';
-
-export function useWidth<T extends HTMLElement>(): [RefObject<T | null>, number] {
-  const ref = useRef<T>(null);
-  const [w, setW] = useState(0);
-  useLayoutEffect(() => {
-    const el = ref.current!;
-    setW(el.clientWidth);
-    const ro = new ResizeObserver(() => setW(el.clientWidth));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, w];
-}
-
-let canvas: CanvasRenderingContext2D | null = null;
-/** Matn kengligi (px): o‘q yozuvlariga joy ajratish uchun. */
-export function textWidth(s: string, px = 12): number {
-  canvas ??= document.createElement('canvas').getContext('2d')!;
-  canvas.font = `${px}px "Inter Variable", sans-serif`;
-  return canvas.measureText(s).width * 1.04;
-}
+export const REST = 'var(--rest-mark)';
+/** Bitta rangning ochdan to‘qqa 5 pog‘onasi. */
+export const seq = (i: number) => `var(--seq-${Math.max(1, Math.min(5, i + 1))})`;
+export const seqInk = (i: number) => (i >= 3 ? 'var(--on-accent)' : 'var(--ink)');
 
 export interface TipRow { name?: string; value: string; color?: string }
 export interface Tip { x: number; y: number; title: string; rows: TipRow[] }
@@ -35,7 +18,7 @@ export function Tooltip({ tip, width }: { tip: Tip | null; width: number }) {
     const w = el.offsetWidth;
     const right = tip.x + 14;
     el.style.left = `${Math.max(0, Math.min(width - w, right + w > width ? tip.x - w - 14 : right))}px`;
-    el.style.top = `${Math.max(0, tip.y - el.offsetHeight - 10)}px`;
+    el.style.top = `${Math.max(-20, tip.y - el.offsetHeight - 10)}px`;
   });
   if (!tip) return null;
   return (
@@ -53,11 +36,5 @@ export function Tooltip({ tip, width }: { tip: Tip | null; width: number }) {
 }
 
 export function Legend({ items }: { items: { name: ReactNode; color: string }[] }) {
-  return (
-    <div className="legend">
-      {items.map((it, i) => (
-        <span key={i}><i style={{ background: it.color }} />{it.name}</span>
-      ))}
-    </div>
-  );
+  return <div className="legend">{items.map((it, i) => <span key={i}><i style={{ background: it.color }} />{it.name}</span>)}</div>;
 }

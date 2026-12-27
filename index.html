@@ -4,10 +4,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>O‘zbekiston raqamlarda</title>
-    <meta name="description" content="O‘zbekiston iqtisodiyoti, narxlari, investitsiyalari va aholisi: stat.uz ochiq ma’lumotlari grafik va xaritalarda." />
+    <meta name="description" content="O‘zbekiston statistikasi 20 ta mavzuda: stat.uz ochiq ma’lumotlari grafik va xaritalarda." />
     <meta property="og:title" content="O‘zbekiston raqamlarda" />
     <meta property="og:description" content="stat.uz ochiq ma’lumotlari grafik va xaritalarda, 4 tilda." />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      // rejim va rang birinchi chizishdan oldin qo‘yiladi, sahifa oq bo‘lib yonmaydi
+      (function () {
+        var s = {}, d = document.documentElement.dataset;
+        try { s = JSON.parse(localStorage.getItem('statistika-sozlama')) || {}; } catch (e) {}
+        d.theme = s.theme === 'dark' || (s.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        d.accent = s.accent || 'blue';
+      })();
+    </script>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   </head>
   <body>

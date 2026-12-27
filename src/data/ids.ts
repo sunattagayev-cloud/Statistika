@@ -1,23 +1,13 @@
-/** Dashboardlar tayanadigan stat.uz jadvallari. Skript ularni har doim yuklaydi. */
+/** Kodda nomi bilan ishlatiladigan stat.uz jadvallari; ekranlardagi qolganlari src/topics/screens.ts da. */
 export const IDS = {
-  grp: 1299,
-  grpGrowth: 658,
-  grpPerCapita: 660,
   population: 246,
-  investment: 1326,
-  investmentGrowth: 406,
-  wages: 500,
-  unemployed: 1313,
-  labourForce: 554,
   births: 223,
   deaths: 226,
+  unemployed: 1313,
+  labourForce: 554,
   gdpQuarterly: 1857,
-  gva: 548,
   cpiMonthly: 1286,
 } as const;
-
-export type DashKey = keyof typeof IDS;
-export const DASH_IDS: number[] = Object.values(IDS);
 
 /** Respublika va 14 hudud (MHOBT kodlari). */
 export const COUNTRY = '1700';

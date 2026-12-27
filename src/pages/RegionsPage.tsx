@@ -1,82 +1,86 @@
 import { useApp } from '../app-context.ts';
-import { RankBars } from '../charts/RankBars.tsx';
-import { RegionMap } from '../charts/RegionMap.tsx';
-import { COUNTRY, IDS, REGION_CODES } from '../data/ids.ts';
-import type { Field } from '../data/indicators.ts';
-import { useRegions } from '../data/use-regions.ts';
-import { INDICATORS } from '../i18n/names.ts';
-import { Card, Message } from '../ui/Card.tsx';
-import { downloadCsv } from '../ui/csv.ts';
+import { COUNTRY, REGION_CODES } from '../data/ids.ts';
+import { useRegionBriefs } from '../data/load.ts';
+import type { RegionBrief } from '../data/types.ts';
+import { TOPIC_ICONS } from '../topics/icons.ts';
+import { SCREENS, screenBySlug } from '../topics/screens.ts';
+import { Value } from '../ui/Brief.tsx';
+import { Message } from '../ui/Message.tsx';
+import type { Spec } from '../viz/spec.ts';
+import { SpecCard } from '../viz/VizCard.tsx';
 
-const SOURCES: Partial<Record<Field, number[]>> = {
-  grp_pc: [IDS.grpPerCapita], grp: [IDS.grp], growth: [IDS.grpGrowth], inv: [IDS.investment], inv_share: [IDS.investment, IDS.grp],
-  wage: [IDS.wages], unemp: [IDS.unemployed, IDS.labourForce], pop: [IDS.population], birth_rate: [IDS.births, IDS.population], death_rate: [IDS.deaths, IDS.population],
-};
-const PERCENT: Field[] = ['growth', 'inv_share', 'unemp'];
+const FALLBACK = '1726';
+const key = (b: Pick<RegionBrief, 'topic' | 'index'>) => `${b.topic}.${b.index}`;
 
-/** Istalgan ko‘rsatkich va yil bo‘yicha hududlar: xarita, tartib, jadval. */
+/** Hududlar: istalgan ko‘rsatkich xaritasi va tanlangan hududning barcha ko‘rsatkichlardagi o‘rni. */
 export function RegionsPage() {
-  const { t, l, f, go, route, regionName } = useApp();
-  const regions = useRegions();
-  if (regions.status !== 'ok') return <Message status={regions.status} />;
-  const d = regions.data;
-
-  const ind = INDICATORS.find((i) => i.field === route.query.get('ind')) ?? INDICATORS[0]!;
-  const years = d.years(ind.field);
-  const asked = Number(route.query.get('year'));
-  const year = years.includes(asked) ? asked : years.at(-1)!;
-  const values = d.byRegion(ind.field, year);
-  const sorted = [...values].sort((a, b) => b[1] - a[1]);
-  const short = (v: number) => (ind.field === 'growth' ? f.signed(v, ind.digits) : f.num(v, ind.digits));
-  const full = (v: number) => (PERCENT.includes(ind.field) ? (ind.field === 'growth' ? f.spct(v) : f.pct(v)) : `${short(v)}\u00a0${l(ind.unit)}`);
-  const pick = (code: string) => go({ query: { region: code === route.region ? null : code } });
-  const newest = [...years].reverse();
-  const codes = [COUNTRY, ...REGION_CODES];
-  const lines = new Map(codes.map((c) => [c, d.line(c, ind.field)]));
-  const sources = SOURCES[ind.field];
-  const [top, bottom] = [sorted[0], sorted.at(-1)];
+  const { t, l, go, route, regionName } = useApp();
+  const briefs = useRegionBriefs();
+  if (briefs.status !== 'ok') return <Message status={briefs.status} />;
+  const all = briefs.data;
+  const spec = (b: RegionBrief) => screenBySlug.get(b.topic)!.widgets[b.index] as Spec;
+  const now = all.find((b) => key(b) === route.query.get('ind')) ?? all[0]!;
+  const region = route.region === COUNTRY ? FALLBACK : route.region;
+  const topics = SCREENS.map((s) => ({ s, items: all.filter((b) => b.topic === s.slug) })).filter((x) => x.items.length);
 
   return (
     <>
+      <div className="hero"><h1>{t('nav_hududlar')}</h1></div>
       <div className="controls">
         <label htmlFor="ind">{t('indicator')}</label>
-        <select id="ind" value={ind.field} onChange={(e) => go({ query: { ind: e.target.value } })}>
-          {INDICATORS.map((i) => <option key={i.field} value={i.field}>{l(i.name)}</option>)}
-        </select>
-        <label htmlFor="year">{t('year')}</label>
-        <select id="year" value={year} onChange={(e) => go({ query: { year: e.target.value } })}>
-          {newest.map((y) => <option key={y}>{y}</option>)}
+        <select id="ind" value={key(now)} onChange={(e) => go({ query: { ind: e.target.value } })}>
+          {topics.map(({ s, items }) => <optgroup key={s.slug} label={l(s.name)}>{items.map((b) => <option key={key(b)} value={key(b)}>{l(spec(b).title)}</option>)}</optgroup>)}
         </select>
       </div>
-      {top && bottom && <p className="lead">{t('extremes', { top: regionName(top[0]), topv: full(top[1]), bot: regionName(bottom[0]), botv: full(bottom[1]) })}</p>}
-      <div className="grid map-grid">
-        <Card title={`${l(ind.name)}, ${year}`} sub={l(ind.unit)} sources={sources}>
-          <RegionMap values={values} short={short} format={full} selected={route.region} onPick={pick} />
-        </Card>
-        <Card title={t('rank_title')} sub={l(ind.unit)} sources={sources}>
-          <RankBars format={short} onPick={pick} rows={sorted.map(([id, value]) => ({ id, value, name: regionName(id), selected: id === route.region }))} />
-        </Card>
-        <Card wide title={t('all_years')} sub={`${l(ind.name)}, ${l(ind.unit)}`} sources={sources}
-          actions={
-            <button type="button" className="button" onClick={() => downloadCsv(`uz_${ind.field}`, [['code', 'region', ...newest], ...codes.map((c) => [c, regionName(c), ...newest.map((y) => lines.get(c)!.get(String(y)) ?? null)])])}>
-              {t('csv')}
-            </button>
-          }>
-          <div className="scroll">
-            <table>
-              <thead><tr><th scope="col">{t('region')}</th>{newest.map((y) => <th scope="col" key={y}>{y}</th>)}</tr></thead>
-              <tbody>
-                {codes.map((c) => (
-                  <tr key={c} className={c === route.region ? 'on' : undefined}>
-                    <th scope="row">{regionName(c)}</th>
-                    {newest.map((y) => <td key={y}>{f.num(lines.get(c)!.get(String(y)), ind.digits)}</td>)}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      </div>
+      <div className="grid"><SpecCard key={key(now)} spec={{ ...spec(now), view: 'map' }} star={`${now.topic}/${spec(now).title.uz}`} wide /></div>
+      <section>
+        <h2>{t('profile', { region: regionName(region) })}</h2>
+        <p className="sub">{t('profile_sub')}</p>
+        <div className="controls">
+          <label htmlFor="who">{t('profile_pick')}</label>
+          <select id="who" value={region} onChange={(e) => go({ query: { region: e.target.value } })}>{REGION_CODES.map((c) => <option key={c} value={c}>{regionName(c)}</option>)}</select>
+        </div>
+        <div className="grid">
+          {topics.map(({ s, items }) => {
+            const Icon = TOPIC_ICONS[s.slug]!;
+            return (
+              <article key={s.slug} className="card">
+                <h3 className="with-icon"><Icon size={17} strokeWidth={1.8} />{l(s.name)}</h3>
+                <div className="profile">
+                  {items.map((b) => (
+                    <button type="button" key={key(b)} aria-pressed={b === now} onClick={() => { go({ query: { ind: key(b) } }); scrollTo({ top: 0, behavior: 'smooth' }); }}>
+                      <span>{l(spec(b).title)}</span>
+                      <Strip b={b} region={region} />
+                      {region in b.values ? <Value b={{ ...b, value: b.values[region]! }} max={18} /> : <span className="value-unit">—</span>}
+                      <Rank b={b} region={region} />
+                    </button>
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
     </>
+  );
+}
+
+function Rank({ b, region }: { b: RegionBrief; region: string }) {
+  const { t } = useApp();
+  const sorted = Object.values(b.values).sort((x, y) => y - x);
+  const i = region in b.values ? sorted.indexOf(b.values[region]!) + 1 : 0;
+  return <span className="rank-no" title={t('rank')}>{i ? <><b>{i}</b>/{sorted.length}</> : '—'}</span>;
+}
+
+/** 14 hudud bitta chiziqda: tanlangani ajralib turadi. */
+function Strip({ b, region }: { b: RegionBrief; region: string }) {
+  const vs = Object.values(b.values);
+  const [lo, hi] = [Math.min(...vs), Math.max(...vs)];
+  const at = (v: number) => `${((v - lo) / (hi - lo || 1)) * 100}%`;
+  return (
+    <span className="strip" aria-hidden="true">
+      {Object.entries(b.values).map(([c, v]) => c !== region && <i key={c} style={{ left: at(v) }} />)}
+      {region in b.values && <i className="me" style={{ left: at(b.values[region]!) }} />}
+    </span>
   );
 }

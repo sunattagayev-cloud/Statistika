@@ -1,9 +1,9 @@
 [
   {"slug": "national-accounts-2", "enabled": true, "name": {"uz": "Milliy hisoblar", "uzc": "Миллий ҳисоблар", "ru": "Национальные счета", "en": "National accounts"}},
-  {"slug": "prices-and-indexes-2", "enabled": true, "name": {"uz": "Narxlar va indekslar", "uzc": "Нархлар ва индекслар", "ru": "Цены и индексы", "en": "Prices and indices"}},
+  {"slug": "prices-and-indexes-2", "enabled": true, "name": {"uz": "Narx va indekslar", "uzc": "Нарх ва индекслар", "ru": "Цены и индексы", "en": "Prices and indices"}},
   {"slug": "investments", "enabled": true, "name": {"uz": "Investitsiyalar", "uzc": "Инвестициялар", "ru": "Инвестиции", "en": "Investment"}},
   {"slug": "construction-2", "enabled": true, "name": {"uz": "Qurilish", "uzc": "Қурилиш", "ru": "Строительство", "en": "Construction"}},
-  {"slug": "merchandise-trade-2", "enabled": true, "name": {"uz": "Tashqi savdo", "uzc": "Ташқи савдо", "ru": "Внешняя торговля", "en": "Foreign trade"}},
+  {"slug": "merchandise-trade-2", "enabled": true, "name": {"uz": "Tashqi iqtisodiy faoliyat", "uzc": "Ташқи иқтисодий фаолият", "ru": "Внешнеэкономическая деятельность", "en": "Foreign economic activity"}},
   {"slug": "internal-trade-2", "enabled": true, "name": {"uz": "Ichki savdo", "uzc": "Ички савдо", "ru": "Внутренняя торговля", "en": "Domestic trade"}},
   {"slug": "industry-2", "enabled": true, "name": {"uz": "Sanoat", "uzc": "Саноат", "ru": "Промышленность", "en": "Industry"}},
   {"slug": "agriculture-2", "enabled": true, "name": {"uz": "Qishloq xo‘jaligi", "uzc": "Қишлоқ хўжалиги", "ru": "Сельское хозяйство", "en": "Agriculture"}},
@@ -11,13 +11,13 @@
   {"slug": "services-2", "enabled": true, "name": {"uz": "Xizmatlar", "uzc": "Хизматлар", "ru": "Услуги", "en": "Services"}},
   {"slug": "demography-2", "enabled": true, "name": {"uz": "Demografiya", "uzc": "Демография", "ru": "Демография", "en": "Demography"}},
   {"slug": "labor-market-2", "enabled": true, "name": {"uz": "Mehnat bozori", "uzc": "Меҳнат бозори", "ru": "Рынок труда", "en": "Labour market"}},
-  {"slug": "living-standards-2", "enabled": true, "name": {"uz": "Turmush darajasi", "uzc": "Турмуш даражаси", "ru": "Уровень жизни", "en": "Living standards"}},
-  {"slug": "social-protection-2", "enabled": true, "name": {"uz": "Ijtimoiy himoya", "uzc": "Ижтимоий ҳимоя", "ru": "Социальная защита", "en": "Social protection"}},
+  {"slug": "living-standards-2", "enabled": true, "name": {"uz": "Aholi turmush darajasi", "uzc": "Аҳоли турмуш даражаси", "ru": "Уровень жизни населения", "en": "Living standards"}},
+  {"slug": "social-protection-2", "enabled": true, "name": {"uz": "Ijtimoiy soha", "uzc": "Ижтимоий соҳа", "ru": "Социальная сфера", "en": "Social sphere"}},
   {"slug": "small-business-and-entrepreneurship-2", "enabled": true, "name": {"uz": "Kichik biznes va tadbirkorlik", "uzc": "Кичик бизнес ва тадбиркорлик", "ru": "Малый бизнес и предпринимательство", "en": "Small business"}},
-  {"slug": "usreo-2", "enabled": true, "name": {"uz": "Korxonalar demografiyasi", "uzc": "Корхоналар демографияси", "ru": "Демография предприятий", "en": "Business demography"}},
-  {"slug": "crime-and-justice-2", "enabled": true, "name": {"uz": "Jinoyatchilik va odil sudlov", "uzc": "Жиноятчилик ва одил судлов", "ru": "Преступность и правосудие", "en": "Crime and justice"}},
-  {"slug": "environment-2", "enabled": true, "name": {"uz": "Atrof-muhit", "uzc": "Атроф-муҳит", "ru": "Окружающая среда", "en": "Environment"}},
+  {"slug": "usreo-2", "enabled": true, "name": {"uz": "Korxona va tashkilotlar demografiyasi", "uzc": "Корхона ва ташкилотлар демографияси", "ru": "Демография предприятий и организаций", "en": "Business demography"}},
+  {"slug": "crime-and-justice-2", "enabled": true, "name": {"uz": "Huquqbuzarlik", "uzc": "Ҳуқуқбузарлик", "ru": "Правонарушения", "en": "Crime"}},
+  {"slug": "environment-2", "enabled": true, "name": {"uz": "Atrof-muhit", "uzc": "Атроф-муҳит", "ru": "Окружающая среда", "en": "Living environment"}},
   {"slug": "raqamli-iqtisodiyot", "enabled": true, "name": {"uz": "Raqamli iqtisodiyot", "uzc": "Рақамли иқтисодиёт", "ru": "Цифровая экономика", "en": "Digital economy"}},
   {"slug": "bolalarga-oid-statistika", "enabled": true, "name": {"uz": "Bolalarga oid statistika", "uzc": "Болаларга оид статистика", "ru": "Статистика детей", "en": "Statistics on children"}},
-  {"slug": "energosamadorlik-va-yoqilg-i-balansi", "enabled": false, "name": {"uz": "Energosamaradorlik va yoqilg‘i balansi", "uzc": "Энергосамарадорлик ва ёқилғи баланси", "ru": "Энергоэффективность и топливный баланс", "en": "Energy efficiency and fuel balance"}, "izoh": "Bu sahifada API jadvallari yo‘q, faqat 3 ta Excel fayl"}
+  {"slug": "energosamadorlik-va-yoqilg-i-balansi", "enabled": false, "name": {"uz": "Energosamaradorlik va yoqilg‘i balansi", "uzc": "Энергосамарадорлик ва ёқилғи баланси", "ru": "Энергоэффективность и топливный баланс", "en": "Energy efficiency and fuel balance"}}
 ]

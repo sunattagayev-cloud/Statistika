@@ -14,6 +14,7 @@ describe('formatlar', () => {
   it('davrlar', () => {
     const f = formatter('uz');
     expect([f.period('2025'), f.period('2026-M11'), f.period('2026-Q3'), f.yearToDate('2026-Q3')]).toEqual(['2025-yil', '2026-yil noyabr', '2026-yil III chorak', '2026-yil yanvar–sentyabr']);
+    expect([f.yearToDate('2026-M11'), f.yearToDate('2026-M01'), f.part('M03')]).toEqual(['2026-yil yanvar–noyabr', '2026-yil yanvar', 'mart']);
     expect(f.short('2026-M11')).toBe('11.26');
   });
 });
@@ -23,9 +24,14 @@ describe('manzillar', () => {
     expect(parseHash('')).toMatchObject({ lang: 'uz', page: 'umumiy', region: '1700' });
     expect(parseHash('#/ru/yoq?region=9999')).toMatchObject({ lang: 'ru', page: null, region: '1700' });
   });
+  it('mavzu manzillari va birinchi versiyadagi havolalar', () => {
+    expect(parseHash('#/uz/sanoat')).toMatchObject({ page: 'mavzu', id: 'sanoat' });
+    expect(parseHash('#/ru/yaim?region=1718')).toMatchObject({ page: 'mavzu', id: 'milliy-hisoblar', region: '1718' });
+    expect(parseHash('#/en/jadval/660')).toMatchObject({ page: 'jadval', id: '660' });
+  });
   it('sahifa almashganda faqat hudud saqlanadi', () => {
     const r = parseHash('#/ru/hududlar?ind=wage&year=2020&region=1718');
-    expect(hrefFor(r, { page: 'yaim' })).toBe('#/ru/yaim?region=1718');
+    expect(hrefFor(r, { page: 'mavzu', id: 'narxlar' })).toBe('#/ru/narxlar?region=1718');
     expect(hrefFor(r, { lang: 'en' })).toBe('#/en/hududlar?ind=wage&year=2020&region=1718');
     expect(hrefFor(r, { query: { region: null } })).toBe('#/ru/hududlar?ind=wage&year=2020');
   });

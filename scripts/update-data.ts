@@ -9,7 +9,8 @@
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
-import { DASH_IDS, REGION_CODES } from '../src/data/ids.ts';
+import { REGION_CODES } from '../src/data/ids.ts';
+import { USED_IDS } from '../src/topics/sets.ts';
 import type { Catalog, CatalogItem, Dataset, Status, Topic } from '../src/data/types.ts';
 import { rejectReason } from './lib/checks.ts';
 import { fetchText, pool } from './lib/http.ts';
@@ -42,7 +43,7 @@ for (const it of old.items) for (const s of it.topics) if (enabled.some((t) => t
 
 const wanted = args.topics?.split(',');
 const scan = args.ids ? [] : enabled.filter((t) => !wanted || wanted.includes(t.slug));
-const found = new Set<number>(args.ids ? args.ids.split(',').map(Number) : wanted ? [] : DASH_IDS);
+const found = new Set<number>(args.ids ? args.ids.split(',').map(Number) : wanted ? [] : USED_IDS);
 await pool(scan, 3, async (t) => {
   try {
     const ids = idsFromPage(await fetchText(SITE + t.slug));
@@ -82,7 +83,7 @@ const items: CatalogItem[] = [];
 for (const id of new Set([...membership.keys(), ...found])) {
   const d = await readJson<Dataset>(file(id));
   const topics = [...(membership.get(id) ?? [])].sort();
-  if (!d || (!topics.length && !DASH_IDS.includes(id))) continue;
+  if (!d || (!topics.length && !USED_IDS.includes(id))) continue;
   const codes = new Set(d.rows.map((r) => r.c));
   items.push({
     id, topics, title: d.title, unit: d.unit, freq: d.freq, modified: d.modified, rows: d.rows.length,
@@ -102,5 +103,5 @@ console.log(`Tekshirildi: ${found.size}, o‘zgardi: ${changed.length}, muammo: 
 for (const p of problems.slice(0, 40)) console.log(`  ! ${p.topic ?? p.id}: ${p.message}`);
 
 // Dashboard jadvallarining yarmidan ko‘pi olinmasa, bu tasodif emas: ish xato bilan tugasin
-const failedDash = problems.filter((p) => p.id !== null && DASH_IDS.includes(p.id)).length;
-if (failedDash > DASH_IDS.length / 2) process.exitCode = 1;
+const failedDash = problems.filter((p) => p.id !== null && USED_IDS.includes(p.id)).length;
+if (failedDash > USED_IDS.length / 2) process.exitCode = 1;

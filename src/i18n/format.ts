@@ -40,12 +40,18 @@ export function formatter(lang: Lang) {
     return part[0] === 'M' ? `${part.slice(1)}.${y.slice(2)}` : `${ROMAN[Number(part.slice(1)) - 1] ?? part}.${y.slice(2)}`;
   };
   /** Yil boshidan hisoblangan chorak: "2026-Q3" → "2026-yil yanvar–sentyabr". */
-  const yearToDate = (k: string) => ofYear(`${MONTHS[lang][0]}–${MONTHS[lang][Number(k.slice(6)) * 3 - 1]}`, k.slice(0, 4));
+  const yearToDate = (k: string) => {
+    if (!/-[QM]/.test(k)) return period(k);
+    const end = Number(k.slice(6)) * (k[5] === 'Q' ? 3 : 1);
+    return ofYear(end === 1 ? MONTHS[lang][0]! : `${MONTHS[lang][0]}–${MONTHS[lang][end - 1]}`, k.slice(0, 4));
+  };
+  /** Yilsiz oy yoki chorak: "M11" → "noyabr". */
+  const part = (p: string) => (p[0] === 'M' ? (MONTHS[lang][Number(p.slice(1)) - 1] ?? p) : `${ROMAN[Number(p.slice(1)) - 1] ?? p} ${QUARTER[lang]}`);
   const firstJanuary = (y: number | string) =>
     lang === 'uz' ? `${y}-yil 1-yanvar` : lang === 'uzc' ? `${y} йил 1 январь` : lang === 'ru' ? `1 января ${y}` : `1 Jan ${y}`;
 
   return {
-    num, signed, period, short, year, yearToDate, firstJanuary,
+    num, signed, period, short, part, year, yearToDate, firstJanuary,
     pct: (v: number | null | undefined, digits = 1) => (v == null ? '—' : num(v, digits) + p),
     spct: (v: number | null | undefined, digits = 1) => (v == null ? '—' : signed(v, digits) + p),
   };

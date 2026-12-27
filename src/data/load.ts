@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Catalog, Dataset, Status } from './types.ts';
+import type { Brief, Catalog, Dataset, RegionBrief, Status } from './types.ts';
 
 const cache = new Map<string, Promise<unknown>>();
 
@@ -36,8 +36,8 @@ function useAsync<T>(key: string, load: () => Promise<T>): Loaded<T> {
 }
 
 /** Bir nechta jadvalni nomi bilan yuklaydi: `useDatasets({ grp: 1299 })`. */
-export function useDatasets<K extends string>(ids: Record<K, number>): Loaded<Record<K, Dataset>> {
-  const entries = Object.entries(ids) as [K, number][];
+export function useDatasets<K extends string | number>(ids: Record<K, number>): Loaded<Record<K, Dataset>> {
+  const entries = Object.entries(ids) as unknown as [K, number][];
   return useAsync(entries.map((e) => e.join(':')).join(), async () => {
     const all = await Promise.all(entries.map(([, id]) => getJson<Dataset>(`datasets/${id}.json`)));
     return Object.fromEntries(entries.map(([k], i) => [k, all[i]!])) as Record<K, Dataset>;
@@ -45,3 +45,8 @@ export function useDatasets<K extends string>(ids: Record<K, number>): Loaded<Re
 }
 export const useCatalog = () => useAsync('catalog', () => getJson<Catalog>('catalog.json'));
 export const useStatus = () => useAsync('status', () => getJson<Status>('status.json'));
+/** Yig‘ish vaqtida tayyorlangan qisqa jamlanmalar (scripts/build-summaries.ts). */
+export const useTopicBriefs = (slug: string) => useAsync(`topic:${slug}`, () => getJson<Brief[]>(`summary/${slug}.json`));
+export const useHeadlines = () => useAsync('home', () => getJson<Record<string, Brief>>('summary/home.json'));
+export const useRegionBriefs = () => useAsync('regions', () => getJson<RegionBrief[]>('summary/regions.json'));
+export const useTopicsOf = () => useAsync('topics-of', () => getJson<Record<string, string[]>>('summary/topics-of.json'));

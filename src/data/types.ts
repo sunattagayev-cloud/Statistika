@@ -57,3 +57,27 @@ export interface Status {
   changed: number[];
   problems: { id: number | null; topic?: string; message: string }[];
 }
+
+/** Jadvalning qisqacha ko‘rinishi (yig‘ish vaqtida hisoblanadi): kichik kartalar uchun. */
+export interface Brief {
+  id: number;
+  title: L4;
+  /** Jami qator bo‘lmasa — eng katta qator nomi. */
+  row?: L4;
+  value: number;
+  period: string;
+  delta: number | null;
+  points: boolean;
+  trend: number[];
+  unit: { base: L4; kind: 'pct' | 'rate' | 'amount' };
+  signed: boolean;
+}
+/** Hududlar taqqoslanadigan karta: `topic` ekranidagi `index`-vidjet. */
+export interface RegionBrief {
+  topic: string;
+  index: number;
+  period: string;
+  values: Record<string, number>;
+  unit: Brief['unit'];
+  signed: boolean;
+}
