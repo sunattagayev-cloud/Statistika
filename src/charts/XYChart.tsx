@@ -48,7 +48,7 @@ export function XYChart({ x, series, format, barLabel = format, tick, title, zer
   if (hasBars || zero) [lo, hi] = [Math.min(0, lo), Math.max(0, hi)];
   else {
     const pad = (hi - lo) * 0.12 || Math.abs(hi) * 0.1 || 1;
-    [lo, hi] = [lo - pad, hi + pad];
+    [lo, hi] = [lo >= 0 ? Math.max(0, lo - pad) : lo - pad, hi + pad];
   }
   const y = scaleLinear([lo, hi], [height - M.bottom, M.top]).nice(4);
   const ticks = y.ticks(4);

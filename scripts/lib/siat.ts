@@ -16,7 +16,12 @@ const toLat = new Map([...CYR].map((c, i) => [c, LAT[i]!]));
 const toCyr = new Map([...LAT].map((c, i) => [c, CYR[i]!]));
 const APO = "['`´ʻʼ‘’]";
 
-const base = (s: unknown) => String(s ?? '').replace(/\s+/g, ' ').trim().replace(/^"\s*([^"]*?)\s*"$/, '$1');
+const base = (s: unknown) => {
+  const x = String(s ?? '').replace(/\s+/g, ' ').trim();
+  const quotes = x.split('"').length - 1;
+  // matnni o‘rab turgan yoki juftsiz qolgan qo‘shtirnoqlar
+  return quotes === 1 || (quotes === 2 && /^".*"$/.test(x)) ? x.replaceAll('"', '').trim() : x;
+};
 
 export function cleanUz(s: unknown): string {
   return base(s)
@@ -130,7 +135,7 @@ export function normalise(raw: unknown, id: number): Dataset {
     note: text(/^notes?$/i, /^izoh$/i, /^примечание$/i),
     method: text(/^(calculation method|brief description)/i, /^hisoblash (usul|metodika)/i, /^метод/i, (m) => !isUrl(m)),
     source: text(/^primary source/i, /birlamchi/i, /^первичный/i),
-    dept: text(/^name of .*department/i, /boshqarma/i, /управление/i),
+    dept: text(/^name of .*department/i, /^mas’ul boshqarma/i, /^ответственное управление/i, (m) => /boshqarma/i.test(base(m['value_uz'])) && !/nomi$/i.test(base(m['value_uz']))),
     published: isoDate(find(/first publication/i, /birinchi chop/i)?.['value_uz']),
     modified: isoDate(find(/last modified/i, /o‘zgartirilgan sana/i)?.['value_uz']),
     periods,

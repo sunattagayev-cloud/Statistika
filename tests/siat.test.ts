@@ -11,6 +11,7 @@ const raw = [{
     meta('Last modified date', '2026-08-06'),
     meta('Calculation methodology', 'https://lib.stat.uz/x.pdf'),
     meta('Calculation methodology', 'Qisqacha izoh'),
+    meta('Name of department', 'Familiya Ism Sharif'),
     meta('Phone number :', '+99871 000 00 00'),
   ],
   data: [{ Code: '1700', Klassifikator: 'O‘zbekiston', Klassifikator_ru: 'Узбекистан', Klassifikator_en: 'Uzbekistan', Klassifikator_uzc: 'Ўзбекистон', '2024': 34.9, '2025': 32.6, '2026': null }],
@@ -24,7 +25,7 @@ describe('normalise', () => {
     expect(d.method.uz).toBe('Qisqacha izoh');
     expect(d.periods).toEqual(['2024', '2025']); // bo‘sh ustun tushib qoladi
     expect(d.rows[0]).toMatchObject({ c: '1700', v: [34.9, 32.6] });
-    expect(JSON.stringify(d)).not.toContain('+99871'); // xodimlarning aloqa ma’lumoti saqlanmaydi
+    expect(JSON.stringify(d)).not.toMatch(/\+99871|Familiya/); // xodimlarning ismi va aloqa ma’lumoti saqlanmaydi
   });
   it('nom maydoni faqat o‘zbekcha tanilsa ham topadi', () => {
     const m = [{ name_en: 'Name', name_uz: "Ma'lumotlar to'plami nomi", value_uz: '', value_ru: 'Число умерших', value_en: '' }];
@@ -38,6 +39,7 @@ describe('matnni tozalash', () => {
     expect(cleanUz('Аholi jon boshiga vа')).toBe('Aholi jon boshiga va');
     expect(cleanUz("Tog`-kon, bo'yicha, tа'lim")).toBe('Tog‘-kon, bo‘yicha, ta’lim');
   });
+  it('juftsiz qo‘shtirnoqni olib tashlaydi', () => expect(['Matn oxiri. "', '"Matn"', 'A "B" d'].map(cleanUz)).toEqual(['Matn oxiri.', 'Matn', 'A "B" d']));
   it('kirill so‘zdagi lotin harflarini almashtiradi', () => expect(cleanCyr('Aндижон вилояти, API')).toBe('Андижон вилояти, API'));
 });
 

@@ -58,8 +58,8 @@ export function RegionMap({ values, short, format, selected, onPick }: Props) {
             const name = regionName(r.c).replace(/ обл\.$/, '');
             const city = r.c === TASHKENT_CITY;
             const w = r.bw * k;
-            if (!city && w < textWidth(label, 12.5) + 6) return null;
-            const [x, y] = city ? BUBBLE : [r.x + (r.c === TASHKENT_REGION ? 16 : 0), r.y];
+            if (!city && w < textWidth(label, 12.5) + 9) return null;
+            const [x, y] = city ? BUBBLE : [r.x + (r.c === TASHKENT_REGION && k > 0.6 ? 16 : 0), r.y];
             const withName = !city && k > 0.6 && w > textWidth(name, 11) + 12;
             const radius = (textWidth(label, 12.5) / 2 + 7) / k;
             return (

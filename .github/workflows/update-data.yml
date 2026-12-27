@@ -39,3 +39,14 @@ jobs:
           git commit -m "Ma’lumot: $n ta jadval yangilandi ($(TZ=Asia/Tashkent date +%F))"
           git pull --rebase origin main
           git push
+
+  # GitHub Actions o‘zi qilgan commit boshqa ishlarni ishga tushirmaydi, shuning uchun sayt shu yerdan yig‘iladi
+  site:
+    needs: update
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/site.yml
+    with:
+      ref: main
