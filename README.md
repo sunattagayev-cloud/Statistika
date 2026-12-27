@@ -23,6 +23,7 @@ npm run dev      # http://localhost:5173
 | `npm run dev` | Ishlab chiqish rejimi |
 | `npm run build` | Turlarni tekshirish va `dist/` ga yig‘ish |
 | `npm test` | Testlar |
+| `npm run smoke` | Yig‘ilgan saytni Chrome’da bosib tekshirish (`npm run build` dan keyin) |
 | `npm run data` | stat.uz dan barcha mavzularni yangilash (2–3 daqiqa) |
 | `npm run data -- --topics investments` | Bitta mavzu |
 | `npm run data -- --ids 246,1299` | Alohida jadvallar |

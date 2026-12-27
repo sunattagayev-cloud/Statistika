@@ -32,6 +32,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Brauzerda bosib tekshirish
+        run: npm run smoke
       - name: GitHub Pages yoqilganmi
         id: pages
         env:

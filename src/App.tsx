@@ -30,7 +30,9 @@ export function App() {
     document.title = app.t('title');
     rememberLang(route.lang);
   }, [app, route.lang]);
-  useEffect(() => scrollTo(0, 0), [route.page, route.id]);
+  useEffect(() => {
+    scrollTo(0, 0); // yangi Chrome’da Promise qaytaradi, effektdan qaytarib bo‘lmaydi
+  }, [route.page, route.id]);
 
   const View = route.page && route.page !== 'jadval' ? VIEWS[route.page] : null;
   return (
