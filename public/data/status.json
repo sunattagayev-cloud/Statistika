@@ -1,78 +1,107 @@
 {
- "checkedAt": "2026-12-31T09:37:13.540Z",
+ "checkedAt": "2027-01-01T10:02:43.560Z",
  "total": 1289,
- "changed": [
-  1141,
-  1166,
-  1170,
-  1173,
-  1496,
-  1498,
-  2401,
-  2407,
-  2414,
-  2418,
-  3079,
-  3080,
-  3082,
-  3086,
-  3088,
-  3089,
-  3104,
-  3105,
-  3106,
-  3107,
-  3108,
-  3109,
-  3110,
-  3111,
-  3112,
-  3113,
-  3114,
-  3115,
-  3116,
-  3117,
-  3118,
-  3119,
-  3120,
-  3121,
-  3122,
-  3123,
-  3124,
-  3125,
-  3126,
-  3127,
-  3128,
-  3129
- ],
+ "changed": [],
  "problems": [
   {
-   "id": 1352,
-   "message": "HTTP 404: https://api.siat.stat.uz/media/uploads/sdmx/sdmx_data_1352.json"
+   "id": null,
+   "topic": "national-accounts-2",
+   "message": "fetch failed"
   },
   {
-   "id": 1382,
-   "message": "HTTP 404: https://api.siat.stat.uz/media/uploads/sdmx/sdmx_data_1382.json"
+   "id": null,
+   "topic": "prices-and-indexes-2",
+   "message": "fetch failed"
   },
   {
-   "id": 1412,
-   "message": "HTTP 404: https://api.siat.stat.uz/media/uploads/sdmx/sdmx_data_1412.json"
+   "id": null,
+   "topic": "investments",
+   "message": "fetch failed"
   },
   {
-   "id": 2695,
-   "message": "jadval nomi topilmadi; maydonlar: Birinchi chop etilgan sana/Date of first publication | So'nggi o'zgartirilgan sana/Last modified date | Ma'lumotlar to'plami identifikatsiya raqami (kodi)/Indicator identification number (code) | Ulgurji savdo aylanmasining o‘sish sur’atlari, (yillik, % da)/The growth rate of wholesale turnover, (annual, in %) | Davriyligi/Periodicity | O‘lchov birligi/Unit of measurement | Klassifikatorlar/Classifiers | Hisoblash metodikasi/Calculation methodology | Rasmiy statistika tayyorlovchi/Official statistics preparer | Mas'ul boshqarma nomi/Name of department | Mas'ul hodim FIO/Responsible officer name | Aloqa uchun/For communication | Elektron pochta/Email | Manba/Source | Hisoblash metodikasi (qisqacha)/Calculation methodology (briefly) | Izoh/Note"
+   "id": null,
+   "topic": "construction-2",
+   "message": "fetch failed"
   },
   {
-   "id": 2730,
-   "message": "HTTP 404: https://api.siat.stat.uz/media/uploads/sdmx/sdmx_data_2730.json"
+   "id": null,
+   "topic": "merchandise-trade-2",
+   "message": "fetch failed"
   },
   {
-   "id": 2731,
-   "message": "HTTP 404: https://api.siat.stat.uz/media/uploads/sdmx/sdmx_data_2731.json"
+   "id": null,
+   "topic": "internal-trade-2",
+   "message": "fetch failed"
   },
   {
-   "id": 2854,
-   "message": "HTTP 404: https://api.siat.stat.uz/media/uploads/sdmx/sdmx_data_2854.json"
+   "id": null,
+   "topic": "industry-2",
+   "message": "fetch failed"
+  },
+  {
+   "id": null,
+   "topic": "agriculture-2",
+   "message": "fetch failed"
+  },
+  {
+   "id": null,
+   "topic": "ecology-2",
+   "message": "fetch failed"
+  },
+  {
+   "id": null,
+   "topic": "services-2",
+   "message": "fetch failed"
+  },
+  {
+   "id": null,
+   "topic": "demography-2",
+   "message": "fetch failed"
+  },
+  {
+   "id": null,
+   "topic": "labor-market-2",
+   "message": "fetch failed"
+  },
+  {
+   "id": null,
+   "topic": "living-standards-2",
+   "message": "fetch failed"
+  },
+  {
+   "id": null,
+   "topic": "social-protection-2",
+   "message": "fetch failed"
+  },
+  {
+   "id": null,
+   "topic": "small-business-and-entrepreneurship-2",
+   "message": "fetch failed"
+  },
+  {
+   "id": null,
+   "topic": "usreo-2",
+   "message": "fetch failed"
+  },
+  {
+   "id": null,
+   "topic": "crime-and-justice-2",
+   "message": "fetch failed"
+  },
+  {
+   "id": null,
+   "topic": "environment-2",
+   "message": "fetch failed"
+  },
+  {
+   "id": null,
+   "topic": "raqamli-iqtisodiyot",
+   "message": "fetch failed"
+  },
+  {
+   "id": null,
+   "topic": "bolalarga-oid-statistika",
+   "message": "fetch failed"
   }
  ]
 }
